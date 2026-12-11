@@ -1,8 +1,8 @@
-# CircuitNet2_placeDEF-part90（CircuitNet 2.0 place 後的 DEF，第 90 個）
+# CircuitNet2_placeDEF-part90（CircuitNet 2.0 place 後的 DEF，第 90／96 個）
 
 這個 repo 放 RISCY-FPU 的 240 個 place DEF（RISCY-FPU 的第 16／22 個 repo），從 `RISCY-FPU_freq_50_mp_1_fpu_50_fpa_1.5_p_4_fi_ap` 到 `RISCY-FPU_freq_50_mp_3_fpu_60_fpa_2.0_p_7_fi_ar`，壓縮後約 495 MB。
 
-CircuitNet 2.0 的 8 個設計會依序放進 CircuitNet2_placeDEF-part1、part2……，目前放好的是：Vortex-small、nvdla-small、openc910-1、Vortex-large、nvdla-large、zero-riscy、RISCY、RISCY-FPU。其他設計還在處理，全部完成後會更新這份說明和 `MANIFEST.tsv`。總索引在 [eda-benchmarks](https://github.com/chihyu-wang-tsmc/eda-benchmarks)。壅塞／DRC 等特徵在 [CircuitNet2_benchmarks](https://github.com/chihyu-wang-tsmc/CircuitNet2_benchmarks-part1)；讀 DEF 要用的 14nm LEF（`CircuitNet-N14/raw_data/N14.lef`）和 netlist 在那裡的 part1。
+CircuitNet 2.0 的 8 個設計共 10,790 個樣本的 place 後 DEF，壓縮後共 44.51 GB（同一個設計裡內容相同的只存一份），分成 96 個 repo，每個最多約 0.5 GB，對照表在下面。總索引在 [eda-benchmarks](https://github.com/chihyu-wang-tsmc/eda-benchmarks)。壅塞／DRC 等特徵在 [CircuitNet2_benchmarks](https://github.com/chihyu-wang-tsmc/CircuitNet2_benchmarks-part1)；讀 DEF 要用的 14nm LEF（`CircuitNet-N14/raw_data/N14.lef`）和 netlist 在那裡的 part1。
 
 ## 來源
 
@@ -29,7 +29,7 @@ CircuitNet 2.0 是 ICLR 2024 論文 [CircuitNet 2.0: An Advanced Dataset for Pro
 | RISCY | 3,456 | 1,296 | 7.80 GB | [part59](https://github.com/chihyu-wang-tsmc/CircuitNet2_placeDEF-part59)～[part74](https://github.com/chihyu-wang-tsmc/CircuitNet2_placeDEF-part74) |
 | RISCY-FPU | 3,455 | 1,296 | 10.92 GB | [part75](https://github.com/chihyu-wang-tsmc/CircuitNet2_placeDEF-part75)～[part96](https://github.com/chihyu-wang-tsmc/CircuitNet2_placeDEF-part96) |
 
-- 同一組參數的 `fi_ap` 和 `fi_ar` 兩個樣本，place DEF 的內容大多完全相同（官方檔案本身就是這樣，目前有 5,389 對）。內容相同的檔名都保留，而且放在同一個 repo，git 只存一份，所以不佔額外的 repo 空間；clone 下來後各佔一份磁碟空間。`MANIFEST.tsv` 的 `identical_to` 欄寫了每個檔案和哪個樣本（內容相同的樣本裡名稱排序最前面的那個）相同。
+- 同一組參數的 `fi_ap` 和 `fi_ar` 兩個樣本，place DEF 的內容大多完全相同（官方檔案本身就是這樣，共 5,389 對）。內容相同的檔名都保留，而且放在同一個 repo，git 只存一份，所以不佔額外的 repo 空間；clone 下來後各佔一份磁碟空間。`MANIFEST.tsv` 的 `identical_to` 欄寫了每個檔案和哪個樣本（內容相同的樣本裡名稱排序最前面的那個）相同。
 - 參數不同的樣本也有 place DEF 完全相同的（官方檔案本身就是這樣）：zero-riscy 的 `mp_3` 樣本和其他參數都一樣的 `mp_1` 樣本相比，861／861 組的 place DEF 完全相同（例如 `zero-riscy_freq_200_mp_1_fpu_50_fpa_1.0_p_0_fi_ap` 和 `zero-riscy_freq_200_mp_3_fpu_50_fpa_1.0_p_0_fi_ap`）；RISCY 的 `mp_3` 樣本和其他參數都一樣的 `mp_1` 樣本相比，864／864 組的 place DEF 完全相同（例如 `RISCY_freq_200_mp_1_fpu_50_fpa_1.0_p_0_fi_ap` 和 `RISCY_freq_200_mp_3_fpu_50_fpa_1.0_p_0_fi_ap`）；RISCY-FPU 的 `mp_3` 樣本和其他參數都一樣的 `mp_1` 樣本相比，863／863 組的 place DEF 完全相同（例如 `RISCY-FPU_freq_200_mp_1_fpu_50_fpa_1.0_p_0_fi_ap` 和 `RISCY-FPU_freq_200_mp_3_fpu_50_fpa_1.0_p_0_fi_ap`）。拿來切訓練／測試集時，請先用 `MANIFEST.tsv` 的 `def_sha256` 去重，避免同一份 DEF 同時出現在兩邊。
 - 壓縮後超過 49 MiB 的 DEF（120 個）切成 49 MiB 的分割檔（`….def.gz.part00`、`.part01`……），同一個 DEF 的分割檔都在同一個 repo，還原時要先接回去（見下面的指令）。
 - 這些 place DEF 不是只有擺放結果：10,790／10,790 個在 NETS 段落裡幾乎每條 net 都已經有 `+ ROUTED` 的繞線。這些繞線沒有 MASK 資訊，線段也比同一個樣本 detailed route 的 DEF 少（Vortex-small 的一個樣本是 139 萬段對 175 萬段），官方沒有說明是哪個階段的結果，可能是 place 階段的 early global route。如果要當成純粹 place 後的輸入，NETS 裡的繞線要忽略。`MANIFEST.tsv` 的 `nets_routed` 欄是每個 DEF 在 NETS 段落裡 `ROUTED` 出現的次數。
